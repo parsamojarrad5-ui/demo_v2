@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Parsa Game Hub</title>
+<style>
+:root{
+  --bg:#02030a;
+  --bg-simple:#0f172a;
+  --panel:#0b1020;
+  --panel-soft:#111827;
+  --text:#e5f2ff;
+  --accent:#00f5ff;
+  --accent2:#00ff88;
+  --accent3:#ffdd55;
+  --danger:#ff4b5c;
+  --good:#32ff7e;
+  --warn:#ffdd55;
+  --borderA:rgba(0,245,255,.3);
+  --borderB:rgba(0,255,136,.25);
+  --shadow:0 14px 40px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  font-family:Vazirmatn,IRANSans,Segoe UI,Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  transition:background-color .6s ease, background .6s ease;
+}
+body.simple-bg{
+  background:radial-gradient(circle at top,#1f2937,#020617 60%);
+}
+#bgCanvas{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+}
+.app{
+  position:relative;z-index:2;
+  max-width:1200px;margin:0 auto;padding:16px 12px 40px;
+}
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 6px 16px;
+}
+.logo{
+  font-weight:900;font-size:26px;letter-spacing:.8px;
+  background:linear-gradient(90deg,#00f5ff,#00ff88,#ff00ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 18px rgba(0,245,255,.6),0 0 26px rgba(255,0,255,.4);
+}
+.header-right{
+  display:flex;align-items:center;gap:10px;
+}
+.badge-small{
+  padding:4px 10px;border-radius:999px;
+  background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.4);
+  font-size:11px;opacity:.9;
+}
+.btn{
+  border:none;border-radius:12px;padding:8px 14px;
+  background:linear-gradient(90deg,#00f5ff,#00ff88);
+  color:#001316;font-weight:800;cursor:pointer;
+  box-shadow:0 10px 26px rgba(0,255,180,.3);
+  display:inline-flex;align-items:center;gap:6px;
+  transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;
+}
+.btn:hover{transform:translateY(-1px);filter:saturate(1.1);}
+.btn:active{transform:translateY(0);}
+.btn-ghost{
+  background:rgba(15,23,42,.9);
+  color:var(--text);
+  border:1px solid rgba(148,163,184,.5);
+  box-shadow:none;
+}
+.btn-danger{
+  background:linear-gradient(90deg,#ff4b5c,#ff9f7b);
+  color:#2b0b0b;
+}
+.btn-sm{padding:6px 10px;font-size:12px;border-radius:10px;}
+.layout{
+  display:grid;grid-template-columns:2fr 1.2fr;gap:16px;
+}
+.card{
+  background:linear-gradient(180deg,rgba(15,23,42,.96),rgba(15,23,42,.88));
+  border-radius:18px;padding:14px 14px 16px;
+  border:1px solid rgba(148,163,184,.4);
+  box-shadow:var(--shadow);
+}
+.card-soft{
+  background:linear-gradient(180deg,rgba(15,23,42,.9),rgba(15,23,42,.82));
+}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+}
+.card-title{
+  font-size:16px;font-weight:800;color:#e5f2ff;
+}
+.card-sub{
+  font-size:12px;opacity:.8;
+}
+.mode-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;
+}
+.mode-item{
+  border-radius:14px;padding:10px 10px 12px;
+  background:radial-gradient(circle at top,#0f172a,#020617);
+  border:1px solid rgba(148,163,184,.5);
+  cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;
+  transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
+}
+.mode-item:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 30px rgba(15,23,42,.9);
+  border-color:var(--accent);
+}
+.mode-item.active{
+  border-color:var(--accent2);
+  box-shadow:0 0 0 1px rgba(34,197,94,.6),0 14px 34px rgba(22,163,74,.5);
+}
+.mode-title{font-weight:800;font-size:14px;}
+.mode-tag{
+  font-size:11px;padding:2px 8px;border-radius:999px;
+  background:rgba(15,118,110,.3);color:#6ee7b7;align-self:flex-start;
+}
+.mode-desc{font-size:12px;opacity:.85;}
+.profile-row{
+  display:flex;flex-direction:column;gap:8px;margin-top:6px;
+}
+.profile-row label{font-size:12px;opacity:.9;}
+.profile-row input{
+  width:100%;border-radius:10px;border:1px solid rgba(148,163,184,.6);
+  background:rgba(15,23,42,.9);color:var(--text);
+  padding:6px 10px;font-size:13px;
+}
+.profile-meta{
+  margin-top:8px;font-size:12px;opacity:.85;
+}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;margin-top:10px;
+}
+.toggle-label{font-size:12px;opacity:.9;}
+.switch{
+  position:relative;width:44px;height:22px;border-radius:999px;
+  background:rgba(30,64,175,.8);cursor:pointer;
+}
+.switch-thumb{
+  position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:999px;
+  background:#e5f2ff;transition:transform .18s ease;
+}
+.switch.on .switch-thumb{transform:translateX(20px);}
+.game-view{
+  margin-top:10px;border-radius:16px;padding:12px;
+  background:radial-gradient(circle at top,#020617,#020617 60%);
+  border:1px solid rgba(148,163,184,.4);
+}
+.game-header{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+}
+.game-title{font-weight:800;font-size:15px;}
+.game-meta{font-size:11px;opacity:.8;}
+.hearts{
+  display:flex;gap:4px;flex-wrap:wrap;align-items:center;
+}
+.heart{
+  font-size:20px;filter:drop-shadow(0 3px 6px rgba(248,113,113,.6));
+}
+.game-main{
+  display:flex;flex-direction:column;gap:8px;margin-top:6px;
+}
+.input-row{
+  display:flex;gap:8px;align-items:center;
+}
+.input-row input[type="number"],
+.input-row input[type="text"]{
+  flex:1;border-radius:10px;border:1px solid rgba(148,163,184,.6);
+  background:rgba(15,23,42,.9);color:var(--text);
+  padding:8px 10px;font-size:14px;
+}
+.status{
+  margin-top:6px;padding:8px 10px;border-radius:10px;
+  background:rgba(15,23,42,.9);border:1px dashed rgba(148,163,184,.6);
+  font-size:13px;line-height:1.7;
+}
+.status.good{border-color:rgba(34,197,94,.7);color:#bbf7d0;background:rgba(22,163,74,.15);}
+.status.bad{border-color:rgba(248,113,113,.8);color:#fecaca;background:rgba(127,29,29,.2);}
+.status.warn{border-color:rgba(234,179,8,.8);color:#fef3c7;background:rgba(113,63,18,.25);}
+.guess-list{
+  margin-top:8px;max-height:220px;overflow:auto;
+  border-radius:10px;border:1px solid rgba(148,163,184,.5);
+  background:rgba(15,23,42,.9);
+}
+.guess-list ul{
+  list-style:none;margin:0;padding:0;
+}
+.guess-list li{
+  padding:6px 8px;border-bottom:1px dashed rgba(55,65,81,.8);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;
+}
+.guess-list li:last-child{border-bottom:none;}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;
+}
+.badge-high{background:rgba(248,113,113,.2);color:#fecaca;}
+.badge-low{background:rgba(56,189,248,.2);color:#bae6fd;}
+.badge-ok{background:rgba(34,197,94,.2);color:#bbf7d0;}
+.badge-warn{background:rgba(234,179,8,.2);color:#fef3c7;}
+.score-box{
+  margin-top:8px;padding:8px 10px;border-radius:10px;
+  background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.6);
+  font-size:13px;
+}
+.quiz-options{
+  display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px;
+}
+.quiz-option{
+  border-radius:10px;padding:6px 8px;
+  background:rgba(15,23,42,.9);border:1px solid rgba(55,65,81,.9);
+  cursor:pointer;font-size:13px;
+  display:flex;align-items:center;gap:6px;
+}
+.quiz-option:hover{border-color:var(--accent);}
+.quiz-option.correct{border-color:rgba(34,197,94,.9);background:rgba(22,163,74,.2);}
+.quiz-option.wrong{border-color:rgba(248,113,113,.9);background:rgba(127,29,29,.3);}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="app">
+  <header class="header">
+    <div class="logo">PARSA GAME HUB</div>
+    <div class="header-right">
+      <div class="badge-small">نسخه آزمایشی V2 — چند مود + پروفایل</div>
+      <button class="btn btn-sm btn-ghost" id="themeToggleBtn">🌓 تم: نئونی</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- پنل مودها و پروفایل -->
+    <section class="card card-soft">
+      <div class="card-header">
+        <div>
+          <div class="card-title">انتخاب گیم‌مود</div>
+          <div class="card-sub">یک مود را انتخاب کن، بعد پایین بازی را شروع کن.</div>
+        </div>
+      </div>
+
+      <div class="mode-grid" id="modeGrid">
+        <div class="mode-item active" data-mode="guess">
+          <div class="mode-title">🎯 Guess Classic</div>
+          <div class="mode-tag">حدس عدد</div>
+          <div class="mode-desc">حدس عدد بین یک بازه، با قلب، امتیاز و لیست حدس‌ها.</div>
+        </div>
+        <div class="mode-item" data-mode="math8">
+          <div class="mode-title">➗ Math 8</div>
+          <div class="mode-tag">ریاضی پایه ۸</div>
+          <div class="mode-desc">سوال‌های تستی ریاضی کلاس ۸، امتیاز بر اساس پاسخ درست.</div>
+        </div>
+        <div class="mode-item" data-mode="science8">
+          <div class="mode-title">🧪 Science 8</div>
+          <div class="mode-tag">علوم پایه ۸</div>
+          <div class="mode-desc">سوال‌های علوم، مفاهیم پایه، امتیاز و پیشرفت.</div>
+        </div>
+      </div>
+
+      <hr style="margin:14px 0;border-color:rgba(55,65,81,.8);border-style:solid;border-width:0 0 1px 0;">
+
+      <div class="card-header">
+        <div>
+          <div class="card-title">پروفایل</div>
+          <div class="card-sub">اطلاعاتت ذخیره می‌شود تا دفعه بعد هم بماند.</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="clearProfileBtn">حذف پروفایل</button>
+      </div>
+
+      <div class="profile-row">
+        <div>
+          <label for="profileName">نام</label>
+          <input id="profileName" type="text" placeholder="مثلاً: پارسا مجرد">
+        </div>
+        <div>
+          <label for="profileClass">کلاس</label>
+          <input id="profileClass" type="text" placeholder="مثلاً: پایه ۸">
+        </div>
+      </div>
+      <div class="profile-meta" id="profileMeta">پروفایل ذخیره نشده است.</div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">پس‌زمینه نئونی با نودها</div>
+        <div class="switch on" id="neonSwitch">
+          <div class="switch-thumb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- پنل بازی -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="gameTitle">🎯 Guess Classic</div>
+          <div class="card-sub" id="gameSubtitle">حدس عدد بین ۱ تا ۲۵۰۰، با ۱۰ قلب و امکان خرید قلب.</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="restartBtn">🔁 شروع دوباره مود</button>
+      </div>
+
+      <div class="game-view" id="gameView">
+        <!-- محتوا بر اساس مود عوض می‌شود -->
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---------- پس‌زمینه نئونی با نودها ---------- */
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+function resizeBG(){
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+}
+resizeBG();
+window.addEventListener('resize', resizeBG);
+
+const nodes = [];
+const LINKS = 2;
+for(let i=0;i<110;i++){
+  nodes.push({
+    x:Math.random()*bgCanvas.width,
+    y:Math.random()*bgCanvas.height,
+    dx:(Math.random()-0.5)*0.8,
+    dy:(Math.random()-0.5)*0.8,
+    r:1+Math.random()*2
+  });
+}
+let lineColorMode = 0;
+const linePalettes = {
+  0:["rgba(0,245,255,ALPHA)","rgba(0,255,136,ALPHA)"],
+  1:["rgba(96,165,250,ALPHA)","rgba(56,189,248,ALPHA)"],
+  2:["rgba(52,211,153,ALPHA)","rgba(34,197,94,ALPHA)"],
+  3:["rgba(251,191,36,ALPHA)","rgba(248,113,113,ALPHA)"]
+};
+function parseRGBA(str){
+  const m=str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+  if(!m) return [0,0,0,1];
+  return [parseInt(m[1]),parseInt(m[2]),parseInt(m[3]),m[4]?parseFloat(m[4]):1];
+}
+function mixRGBA(c1,c2,t){
+  const a=parseRGBA(c1),b=parseRGBA(c2);
+  const r=Math.round(a[0]+(b[0]-a[0])*t);
+  const g=Math.round(a[1]+(b[1]-a[1])*t);
+  const b2=Math.round(a[2]+(b[2]-a[2])*t);
+  const alpha=a[3]+(b[3]-a[3])*t;
+  return `rgba(${r},${g},${b2},${alpha.toFixed(3)})`;
+}
+function easeInOut(t){return t<0.5?2*t*t:-1+(4-2*t)*t;}
+let lineCycleActive=true;
+let lineCycleT=0;
+let lineCycleFrom=0;
+let lineCycleTo=1;
+let neonEnabled=true;
+
+function drawBG(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  if(neonEnabled){
+    lineCycleT=Math.min(1,lineCycleT+0.01);
+    if(lineCycleT>=1){
+      lineColorMode=lineCycleTo;
+      lineCycleFrom=lineColorMode;
+      lineCycleTo=(lineColorMode+1)%4;
+      lineCycleT=0;
+    }
+    const tEase=easeInOut(lineCycleT);
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];
+      let nearest=[];
+      for(let j=0;j<nodes.length;j++){
+        if(i===j) continue;
+        const b=nodes[j];
+        const d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<220) nearest.push({b,d});
+      }
+      nearest.sort((m,n)=>m.d-n.d);
+      nearest=nearest.slice(0,LINKS);
+      nearest.forEach(({b,d})=>{
+        const alphaBase=Math.max(0,0.5-d/220);
+        const from=linePalettes[lineCycleFrom];
+        const to=linePalettes[lineCycleTo];
+        const c0From=from[0].replace('ALPHA',alphaBase.toFixed(3));
+        const c1From=from[1].replace('ALPHA',alphaBase.toFixed(3));
+        const c0To=to[0].replace('ALPHA',alphaBase.toFixed(3));
+        const c1To=to[1].replace('ALPHA',alphaBase.toFixed(3));
+        const grad=bgCtx.createLinearGradient(a.x,a.y,b.x,b.y);
+        grad.addColorStop(0,mixRGBA(c0From,c0To,tEase));
+        grad.addColorStop(1,mixRGBA(c1From,c1To,tEase));
+        bgCtx.strokeStyle=grad;
+        bgCtx.lineWidth=1;
+        bgCtx.beginPath();bgCtx.moveTo(a.x,a.y);bgCtx.lineTo(b.x,b.y);bgCtx.stroke();
+      });
+    }
+    nodes.forEach(n=>{
+      n.x+=n.dx;n.y+=n.dy;
+      if(n.x<0||n.x>bgCanvas.width) n.dx*=-1;
+      if(n.y<0||n.y>bgCanvas.height) n.dy*=-1;
+      const g=bgCtx.createRadialGradient(n.x,n.y,0,n.x,n.y,12);
+      g.addColorStop(0,"rgba(0,249,255,0.9)");
+      g.addColorStop(0.5,"rgba(0,255,136,0.5)");
+      g.addColorStop(1,"rgba(0,0,0,0)");
+      bgCtx.fillStyle=g;
+      bgCtx.beginPath();bgCtx.arc(n.x,n.y,n.r+1,0,Math.PI*2);bgCtx.fill();
+    });
+  }
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+/* ---------- پروفایل ---------- */
+const profileNameInput=document.getElementById('profileName');
+const profileClassInput=document.getElementById('profileClass');
+const profileMeta=document.getElementById('profileMeta');
+const clearProfileBtn=document.getElementById('clearProfileBtn');
+
+function loadProfile(){
+  const raw=localStorage.getItem('parsa_profile');
+  if(!raw){
+    profileMeta.textContent='پروفایل ذخیره نشده است.';
+    return;
+  }
+  try{
+    const p=JSON.parse(raw);
+    profileNameInput.value=p.name||'';
+    profileClassInput.value=p.class||'';
+    profileMeta.textContent=`ذخیره شده: ${p.name||'بدون نام'} — ${p.class||'بدون کلاس'}`;
+  }catch(e){
+    profileMeta.textContent='خطا در خواندن پروفایل.';
+  }
+}
+function saveProfile(){
+  const p={
+    name:profileNameInput.value.trim(),
+    class:profileClassInput.value.trim()
+  };
+  localStorage.setItem('parsa_profile',JSON.stringify(p));
+  profileMeta.textContent=`ذخیره شده: ${p.name||'بدون نام'} — ${p.class||'بدون کلاس'}`;
+}
+profileNameInput.addEventListener('blur',saveProfile);
+profileClassInput.addEventListener('blur',saveProfile);
+clearProfileBtn.addEventListener('click',()=>{
+  localStorage.removeItem('parsa_profile');
+  profileNameInput.value='';
+  profileClassInput.value='';
+  profileMeta.textContent='پروفایل ذخیره نشده است.';
+});
+loadProfile();
+
+/* ---------- تم و نئون ---------- */
+const neonSwitch=document.getElementById('neonSwitch');
+const themeToggleBtn=document.getElementById('themeToggleBtn');
+neonSwitch.addEventListener('click',()=>{
+  neonEnabled=!neonEnabled;
+  neonSwitch.classList.toggle('on',neonEnabled);
+  if(neonEnabled){
+    bgCanvas.style.display='block';
+    document.body.classList.remove('simple-bg');
+  }else{
+    bgCanvas.style.display='none';
+    document.body.classList.add('simple-bg');
+  }
+});
+themeToggleBtn.addEventListener('click',()=>{
+  neonEnabled=!neonEnabled;
+  neonSwitch.classList.toggle('on',neonEnabled);
+  if(neonEnabled){
+    bgCanvas.style.display='block';
+    document.body.classList.remove('simple-bg');
+    themeToggleBtn.textContent='🌓 تم: نئونی';
+  }else{
+    bgCanvas.style.display='none';
+    document.body.classList.add('simple-bg');
+    themeToggleBtn.textContent='🌓 تم: ساده';
+  }
+});
+
+/* ---------- مودها ---------- */
+const modeGrid=document.getElementById('modeGrid');
+const gameTitle=document.getElementById('gameTitle');
+const gameSubtitle=document.getElementById('gameSubtitle');
+const gameView=document.getElementById('gameView');
+const restartBtn=document.getElementById('restartBtn');
+
+let currentMode='guess';
+
+modeGrid.addEventListener('click',e=>{
+  const item=e.target.closest('.mode-item');
+  if(!item) return;
+  const mode=item.dataset.mode;
+  if(!mode) return;
+  currentMode=mode;
+  document.querySelectorAll('.mode-item').forEach(el=>el.classList.remove('active'));
+  item.classList.add('active');
+  loadMode(mode);
+});
+
+restartBtn.addEventListener('click',()=>{
+  loadMode(currentMode,true);
+});
+
+/* ---------- مود Guess Classic ---------- */
+function renderGuessMode(){
+  gameTitle.textContent='🎯 Guess Classic';
+  gameSubtitle.textContent='حدس عدد بین ۱ تا ۲۵۰۰، با ۱۰ قلب و امکان خرید قلب (۲ بار).';
+
+  gameView.innerHTML=`
+    <div class="game-header">
+      <div>
+        <div class="game-title">بازی حدس عدد</div>
+        <div class="game-meta">یک عدد حدس بزن، راهنمایی بگیر، امتیاز جمع کن.</div>
+      </div>
+      <div class="hearts" id="hearts"></div>
+    </div>
+    <div class="game-main">
+      <div class="input-row">
+        <input type="number" id="guessInput" placeholder="عدد بین ۱ تا ۲۵۰۰" inputmode="numeric">
+        <button class="btn" id="guessBtn">حدس بزن</button>
+      </div>
+      <div class="input-row">
+        <button class="btn btn-sm" id="buyHeartBtn">🛒 خرید قلب (۲ بار)</button>
+        <button class="btn btn-sm btn-ghost" id="hintBtn">💡 راهنمایی</button>
+      </div>
+      <div class="status" id="statusBox">برای شروع، یک عدد حدس بزن.</div>
+      <div class="guess-list">
+        <ul id="guessList"></ul>
+      </div>
+      <div class="score-box" id="scoreBox">امتیاز: 0 | حدس‌ها: 0</div>
+    </div>
+  `;
+
+  let minVal=1,maxVal=2500;
+  let target=Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+  let hearts=10;
+  let buyLeft=2;
+  let guesses=0;
+  let score=0;
+  let finished=false;
+
+  const heartsEl=document.getElementById('hearts');
+  const guessInput=document.getElementById('guessInput');
+  const guessBtn=document.getElementById('guessBtn');
+  const buyHeartBtn=document.getElementById('buyHeartBtn');
+  const hintBtn=document.getElementById('hintBtn');
+  const statusBox=document.getElementById('statusBox');
+  const guessList=document.getElementById('guessList');
+  const scoreBox=document.getElementById('scoreBox');
+
+  function renderHearts(){
+    heartsEl.innerHTML='';
+    for(let i=0;i<hearts;i++){
+      const s=document.createElement('span');
+      s.className='heart';
+      s.textContent='❤️';
+      heartsEl.appendChild(s);
+    }
+  }
+  function setStatus(type,text){
+    statusBox.className='status '+(type||'');
+    statusBox.textContent=text;
+  }
+  function updateScore(){
+    scoreBox.textContent=`امتیاز: ${score} | حدس‌ها: ${guesses}`;
+  }
+  function addGuess(val,relation){
+    const li=document.createElement('li');
+    const left=document.createElement('span');
+    const right=document.createElement('span');
+    left.textContent=val;
+    const badge=document.createElement('span');
+    badge.className='badge';
+    if(relation==='ok'){
+      badge.classList.add('badge-ok');badge.textContent='✅ درست';
+    }else if(relation==='high'){
+      badge.classList.add('badge-high');badge.textContent='⬆️ بزرگ‌تر از هدف';
+    }else if(relation==='low'){
+      badge.classList.add('badge-low');badge.textContent='⬇️ کوچک‌تر از هدف';
+    }else if(relation==='warn'){
+      badge.classList.add('badge-warn');badge.textContent='خارج از بازه';
+    }
+    right.appendChild(badge);
+    li.appendChild(left);li.appendChild(right);
+    guessList.appendChild(li);
+    guessList.scrollTop=guessList.scrollHeight;
+  }
+  function endGame(win){
+    finished=true;
+    if(win){
+      score += hearts*10 - guesses*2;
+      setStatus('good','🎉 درست حدس زدی! امتیاز نهایی: '+score);
+    }else{
+      score -= guesses*3;
+      setStatus('bad','💀 قلب‌ها تمام شد! امتیاز نهایی: '+score);
+    }
+    updateScore();
+  }
+
+  function makeGuess(){
+    if(finished) return;
+    const val=parseInt(guessInput.value,10);
+    if(isNaN(val)){
+      setStatus('warn','لطفاً یک عدد وارد کن.');
+      return;
+    }
+    if(val<minVal || val>maxVal){
+      guesses++;
+      addGuess(val,'warn');
+      setStatus('warn','عدد باید بین '+minVal+' و '+maxVal+' باشد.');
+      updateScore();
+      return;
+    }
+    guesses++;
+    if(val===target){
+      addGuess(val,'ok');
+      score += 50;
+      updateScore();
+      endGame(true);
+      return;
+    }
+    hearts=Math.max(0,hearts-1);
+    renderHearts();
+    if(val>target){
+      addGuess(val,'high');
+      setStatus('bad','حدست بزرگ‌تر از عدد هدف است. عدد پایین‌تر را امتحان کن.');
+    }else{
+      addGuess(val,'low');
+      setStatus('bad','حدست کوچک‌تر از عدد هدف است. عدد بالاتر را امتحان کن.');
+    }
+    updateScore();
+    if(hearts<=0) endGame(false);
+  }
+
+  function buyHeart(){
+    if(finished) return;
+    if(buyLeft<=0){
+      setStatus('warn','دیگر نمی‌توانی قلب بخری.');
+      return;
+    }
+    buyLeft--;
+    hearts += 1; // ۱۰ → ۱۱ → ۱۲
+    renderHearts();
+    setStatus('good','یک قلب اضافه شد! تعداد قلب: '+hearts+' | خرید باقی‌مانده: '+buyLeft);
+  }
+
+  function giveHint(){
+    if(finished) return;
+    const mid=(minVal+maxVal)/2;
+    if(target<=mid){
+      setStatus('warn','راهنما: عدد هدف در نیمه پایین بازه است.');
+    }else{
+      setStatus('warn','راهنما: عدد هدف در نیمه بالای بازه است.');
+    }
+  }
+
+  guessBtn.addEventListener('click',makeGuess);
+  guessInput.addEventListener('keydown',e=>{
+    if(e.key==='Enter') makeGuess();
+  });
+  buyHeartBtn.addEventListener('click',buyHeart);
+  hintBtn.addEventListener('click',giveHint);
+
+  renderHearts();
+  updateScore();
+}
+
+/* ---------- مود Math 8 ---------- */
+const mathQuestions=[
+  {
+    q:'اگر ۳x + ۵ = ۲۰ باشد، مقدار x چند است؟',
+    options:['۳','۴','۵','۶'],
+    correct:2
+  },
+  {
+    q:'حاصل ۲/۵ + ۳/۵ چند است؟',
+    options:['۱','۵/۷','۱/۵','۲'],
+    correct:0
+  },
+  {
+    q:'مساحت مستطیل با طول ۸ و عرض ۳ چند است؟',
+    options:['۱۱','۲۴','۲۱','۱۸'],
+    correct:1
+  }
+];
+function renderMathMode(){
+  gameTitle.textContent='➗ Math 8';
+  gameSubtitle.textContent='سوال‌های تستی ریاضی پایه ۸، امتیاز بر اساس پاسخ درست.';
+
+  gameView.innerHTML=`
+    <div class="game-header">
+      <div>
+        <div class="game-title">مود ریاضی پایه ۸</div>
+        <div class="game-meta">به سوال‌ها جواب بده، امتیاز بگیر.</div>
+      </div>
+      <div class="game-meta" id="mathProgress"></div>
+    </div>
+    <div class="game-main">
+      <div class="status" id="mathQuestionBox">سوال‌ها در حال بارگذاری است...</div>
+      <div class="quiz-options" id="mathOptions"></div>
+      <div class="score-box" id="mathScoreBox">امتیاز: 0 | سوال: 0 / ${mathQuestions.length}</div>
+    </div>
+  `;
+
+  const qBox=document.getElementById('mathQuestionBox');
+  const optBox=document.getElementById('mathOptions');
+  const scoreBox=document.getElementById('mathScoreBox');
+  const progress=document.getElementById('mathProgress');
+
+  let index=0;
+  let score=0;
+
+  function renderQuestion(){
+    if(index>=mathQuestions.length){
+      qBox.className='status good';
+      qBox.textContent='🎉 تمام شد! امتیاز نهایی: '+score;
+      optBox.innerHTML='';
+      progress.textContent='پایان';
+      return;
+    }
+    const q=mathQuestions[index];
+    qBox.className='status';
+    qBox.textContent=q.q;
+    optBox.innerHTML='';
+    q.options.forEach((opt,i)=>{
+      const div=document.createElement('div');
+      div.className='quiz-option';
+      div.textContent=opt;
+      div.addEventListener('click',()=>{
+        if(div.classList.contains('correct')||div.classList.contains('wrong')) return;
+        if(i===q.correct){
+          div.classList.add('correct');
+          score+=10;
+          qBox.className='status good';
+          qBox.textContent='✅ درست!';
+        }else{
+          div.classList.add('wrong');
+          qBox.className='status bad';
+          qBox.textContent='❌ اشتباه. جواب درست: '+q.options[q.correct];
+        }
+        scoreBox.textContent=`امتیاز: ${score} | سوال: ${index+1} / ${mathQuestions.length}`;
+        setTimeout(()=>{
+          index++;
+          renderQuestion();
+        },900);
+      });
+      optBox.appendChild(div);
+    });
+    progress.textContent=`سوال ${index+1} از ${mathQuestions.length}`;
+    scoreBox.textContent=`امتیاز: ${score} | سوال: ${index} / ${mathQuestions.length}`;
+  }
+  renderQuestion();
+}
+
+/* ---------- مود Science 8 ---------- */
+const scienceQuestions=[
+  {
+    q:'کدام گزینه یک «مخلوط» است؟',
+    options:['آب خالص','هوای اتاق','اکسیژن خالص','نمک خالص'],
+    correct:1
+  },
+  {
+    q:'قلب انسان چند حفره دارد؟',
+    options:['۲','۳','۴','۵'],
+    correct:2
+  },
+  {
+    q:'کدام انرژی «تجدیدپذیر» است؟',
+    options:['نفت','گاز','زغال‌سنگ','انرژی خورشیدی'],
+    correct:3
+  }
+];
+function renderScienceMode(){
+  gameTitle.textContent='🧪 Science 8';
+  gameSubtitle.textContent='سوال‌های تستی علوم پایه ۸، امتیاز و پیشرفت.';
+
+  gameView.innerHTML=`
+    <div class="game-header">
+      <div>
+        <div class="game-title">مود علوم پایه ۸</div>
+        <div class="game-meta">به سوال‌ها جواب بده، مفاهیم را مرور کن.</div>
+      </div>
+      <div class="game-meta" id="sciProgress"></div>
+    </div>
+    <div class="game-main">
+      <div class="status" id="sciQuestionBox">سوال‌ها در حال بارگذاری است...</div>
+      <div class="quiz-options" id="sciOptions"></div>
+      <div class="score-box" id="sciScoreBox">امتیاز: 0 | سوال: 0 / ${scienceQuestions.length}</div>
+    </div>
+  `;
+
+  const qBox=document.getElementById('sciQuestionBox');
+  const optBox=document.getElementById('sciOptions');
+  const scoreBox=document.getElementById('sciScoreBox');
+  const progress=document.getElementById('sciProgress');
+
+  let index=0;
+  let score=0;
+
+  function renderQuestion(){
+    if(index>=scienceQuestions.length){
+      qBox.className='status good';
+      qBox.textContent='🎉 تمام شد! امتیاز نهایی: '+score;
+      optBox.innerHTML='';
+      progress.textContent='پایان';
+      return;
+    }
+    const q=scienceQuestions[index];
+    qBox.className='status';
+    qBox.textContent=q.q;
+    optBox.innerHTML='';
+    q.options.forEach((opt,i)=>{
+      const div=document.createElement('div');
+      div.className='quiz-option';
+      div.textContent=opt;
+      div.addEventListener('click',()=>{
+        if(div.classList.contains('correct')||div.classList.contains('wrong')) return;
+        if(i===q.correct){
+          div.classList.add('correct');
+          score+=10;
+          qBox.className='status good';
+          qBox.textContent='✅ درست!';
+        }else{
+          div.classList.add('wrong');
+          qBox.className='status bad';
+          qBox.textContent='❌ اشتباه. جواب درست: '+q.options[q.correct];
+        }
+        scoreBox.textContent=`امتیاز: ${score} | سوال: ${index+1} / ${scienceQuestions.length}`;
+        setTimeout(()=>{
+          index++;
+          renderQuestion();
+        },900);
+      });
+      optBox.appendChild(div);
+    });
+    progress.textContent=`سوال ${index+1} از ${scienceQuestions.length}`;
+    scoreBox.textContent=`امتیاز: ${score} | سوال: ${index} / ${scienceQuestions.length}`;
+  }
+  renderQuestion();
+}
+
+/* ---------- مدیریت مود ---------- */
+function loadMode(mode,resetOnly=false){
+  if(mode==='guess') renderGuessMode();
+  else if(mode==='math8') renderMathMode();
+  else if(mode==='science8') renderScienceMode();
+}
+loadMode('guess');
+</script>
+</body>
+</html>t score=0;
+  let finished=false;
+
+  const heartsEl=document.getElementById('hearts');
+  const guessInput=document.getElementById('guessInput');
+  const guessBtn=document.getElementById('guessBtn');
+  const buyHeartBtn=document.getElementById('buyHeartBtn');
+  const hintBtn=document.getElementById('hintBtn');
+  const statusBox=document.getElementById('statusBox');
+  const guessList=document.getElementById('guessList');
+  const scoreBox=document.getElementById('scoreBox');
+
+  function renderHearts(){
+    heartsEl.innerHTML='';
+    for(let i=0;i<hearts;i++){
+      const s=document.createElement('span');
+      s.className='heart';
+      s.textContent='❤️';
+      heartsEl.appendChild(s);
+    }
+  }
+  function setStatus(type,text){
+    statusBox.className='status '+(type||'');
+    statusBox.textContent=text;
+  }
+  function updateScore(){
+    if(currentLang==='fa'){
+      scoreBox.textContent=`امتیاز: ${score} | حدس‌ها: ${guesses}`;
+    }else{
+      scoreBox.textContent=`Score: ${score} | Guesses: ${guesses}`;
+    }
+  }
+  function addGuess(val,relation){
+    const li=document.createElement('li');
+    const left=document.createElement('span');
+    const right=document.createElement('span');
+    left.textContent=val;
+    const badge=document.createElement('span');
+    badge.className='badge';
+    if(relation==='ok'){
+      badge.classList.add('badge-ok');
+      badge.textContent=currentLang==='fa'?'✅ درست':'✅ Correct';
+    }else if(relation==='high'){
+      badge.classList.add('badge-high');
+      badge.textContent=currentLang==='fa'?'⬆️ بزرگ‌تر از هدف':'⬆️ Higher than target';
+    }else if(relation==='low'){
+      badge.classList.add('badge-low');
+      badge.textContent=currentLang==='fa'?'⬇️ کوچک‌تر از هدف':'⬇️ Lower than target';
+    }else if(relation==='warn'){
+      badge.classList.add('badge-warn');
+      badge.textContent=currentLang==='fa'?'خارج از بازه':'Out of range';
+    }
+    right.appendChild(badge);
+    li.appendChild(left);li.appendChild(right);
+    guessList.appendChild(li);
+    guessList.scrollTop=guessList.scrollHeight;
+  }
+  function endGame(win){
+    finished=true;
+    if(win){
+      score += hearts*10 - guesses*2;
+      setStatus('good', dict[currentLang].guessWin(score));
+    }else{
+      score -= guesses*3;
+      setStatus('bad', dict[currentLang].guessLose(score));
+    }
+    updateScore();
+  }
+
+  function makeGuess(){
+    if(finished) return;
+    const val=parseInt(guessInput.value,10);
+    if(isNaN(val)){
+      setStatus('warn', d.guessWarnNaN);
+      return;
+    }
+    if(val<minVal || val>maxVal){
+      guesses++;
+      addGuess(val,'warn');
+      setStatus('warn', d.guessWarnRange(minVal,maxVal));
+      updateScore();
+      return;
+    }
+    guesses++;
+    if(val===target){
+      addGuess(val,'ok');
+      score += 50;
+      updateScore();
+      endGame(true);
+      return;
+    }
+    hearts=Math.max(0,hearts-1);
+    renderHearts();
+    if(val>target){
+      addGuess(val,'high');
+      setStatus('bad', d.guessHigh);
+    }else{
+      addGuess(val,'low');
+      setStatus('bad', d.guessLow);
+    }
+    updateScore();
+    if(hearts<=0) endGame(false);
+  }
+
+  function buyHeart(){
+    if(finished) return;
+    if(buyLeft<=0){
+      setStatus('warn', d.guessBuyNoMore);
+      return;
+    }
+    buyLeft--;
+    hearts += 1;
+    renderHearts();
+    setStatus('good', d.guessBuyOk(hearts,buyLeft));
+  }
+
+  function giveHint(){
+    if(finished) return;
+    const mid=(minVal+maxVal)/2;
+    if(target<=mid){
+      setStatus('warn', d.guessHintLow);
+    }else{
+      setStatus('warn', d.guessHintHigh);
+    }
+  }
+
+  guessBtn.addEventListener('click',makeGuess);
+  guessInput.addEventListener('keydown',e=>{
+    if(e.key==='Enter') makeGuess();
+  });
+  buyHeartBtn.addEventListener('click',buyHeart);
+  hintBtn.addEventListener('click',giveHint);
+
+  renderHearts();
+  updateScore();
+}
+
+/* ---------- مود Math 8 ---------- */
+const mathQuestions=[
+  {
+    q_fa:'اگر ۳x + ۵ = ۲۰ باشد، مقدار x چند است؟',
+    q_en:'If 3x + 5 = 20, what is x?',
+    options_fa:['۳','۴','۵','۶'],
+    options_en:['3','4','5','6'],
+    correct:2
+  },
+  {
+    q_fa:'حاصل ۲/۵ + ۳/۵ چند است؟',
+    q_en:'What is 2/5 + 3/5?',
+    options_fa:['۱','۵/۷','۱/۵','۲'],
+    options_en:['1','5/7','1/5','2'],
+    correct:0
+  },
+  {
+    q_fa:'مساحت مستطیل با طول ۸ و عرض ۳ چند است؟',
+    q_en:'Area of a rectangle with length 8 and width 3?',
+    options_fa:['۱۱','۲۴','۲۱','۱۸'],
+    options_en:['11','24','21','18'],
+    correct:1
+  }
+];
+function renderMathMode(){
+  const d = dict[currentLang];
+  gameTitle.textContent='➗ Math 8';
+  gameSubtitle.textContent=currentLang==='fa'
+    ? 'سوال‌های تستی ریاضی پایه ۸، امتیاز بر اساس پاسخ درست.'
+    : 'Grade 8 math questions, score for correct answers.';
+
+  gameView.innerHTML=`
+    <div class="game-header">
+      <div>
+        <div class="game-title" id="mathTitle">${d.mathTitle}</div>
+        <div class="game-meta" id="mathMeta">${d.mathMeta}</div>
+      </div>
+      <div class="game-meta" id="mathProgress"></div>
+    </div>
+    <div class="game-main">
+      <div class="status" id="mathQuestionBox">${d.mathLoading}</div>
+      <div class="quiz-options" id="mathOptions"></div>
+      <div class="score-box" id="mathScoreBox">${d.mathScore(0,0,mathQuestions.length)}</div>
+    </div>
+  `;
+
+  const qBox=document.getElementById('mathQuestionBox');
+  const optBox=document.getElementById('mathOptions');
+  const scoreBox=document.getElementById('mathScoreBox');
+  const progress = document.getElementById('mathProgress');
+  
+let lineColorMode = 0;
+
+const linePalettes = {
+  0:["rgba(0,245,255,ALPHA)","rgba(0,255,136,ALPHA)"],
+  1:["rgba(96,165,250,ALPHA)","rgba(56,189,248,ALPHA)"],
+  2:["rgba(52,211,153,ALPHA)","rgba(34,197,94,ALPHA)"],
+  3:["rgba(251,191,36,ALPHA)","rgba(248,113,113,ALPHA)"]
+};
+
+function parseRGBA(str){
+  const m=str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+  if(!m) return [0,0,0,1];
+  return [parseInt(m[1]),parseInt(m[2]),parseInt(m[3]),m[4]?parseFloat(m[4]):1];
+}
+
+function mixRGBA(c1,c2,t){
+  const a=parseRGBA(c1),b=parseRGBA(c2);
+  const r=Math.round(a[0]+(b[0]-a[0])*t);
+  const g=Math.round(a[1]+(b[1]-a[1])*t);
+  const b2=Math.round(a[2]+(b[2]-a[2])*t);
+  const alpha=a[3]+(b[3]-a[3])*t;
+  return `rgba(${r},${g},${b2},${alpha.toFixed(3)})`;
+}
+
+function easeInOut(t){
+  return t<0.5 ? 2*t*t : -1+(4-2*t)*t;
+}
+
+let lineCycleActive = true;
+let lineCycleT = 0;
+let lineCycleFrom = 0;
+let lineCycleTo = 1;
+let neonEnabled = true;
+
+function drawBG(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+
+  if(neonEnabled){
+    lineCycleT = Math.min(1, lineCycleT + 0.01);
+
+    if(lineCycleT >= 1){
+      lineColorMode = lineCycleTo;
+      lineCycleFrom = lineColorMode;
+      lineCycleTo = (lineColorMode + 1) % 4;
+      lineCycleT = 0;
+    }
+
+    const tEase = easeInOut(lineCycleT);
+
+    for(let i=0;i<nodes.length;i++){
+      const a = nodes[i];
+      let nearest = [];
+
+      for(let j=0;j<nodes.length;j++){
+        if(i === j) continue;
+        const b = nodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if(d < 220) nearest.push({b,d});
+      }
+
+      nearest.sort((m,n)=>m.d - n.d);
+      nearest = nearest.slice(0, LINKS);
+
+      nearest.forEach(({b,d})=>{
+        const alphaBase = Math.max(0, 0.5 - d/220);
+
+        const from = linePalettes[lineCycleFrom];
+        const to = linePalettes[lineCycleTo];
+
+        const c0From = from[0].replace('ALPHA', alphaBase.toFixed(3));
+        const c1From = from[1].replace('ALPHA', alphaBase.toFixed(3));
+        const c0To = to[0].replace('ALPHA', alphaBase.toFixed(3));
+        const c1To = to[1].replace('ALPHA', alphaBase.toFixed(3));
+
+        const grad = bgCtx.createLinearGradient(a.x,a.y,b.x,b.y);
+        grad.addColorStop(0, mixRGBA(c0From,c0To,tEase));
+        grad.addColorStop(1, mixRGBA(c1From,c1To,tEase));
+
+        bgCtx.strokeStyle = grad;
+        bgCtx.lineWidth = 1;
+        bgCtx.beginPath();
+        bgCtx.moveTo(a.x,a.y);
+        bgCtx.lineTo(b.x,b.y);
+        bgCtx.stroke();
+      });
+    }
+
+    nodes.forEach(n=>{
+      n.x += n.dx;
+      n.y += n.dy;
+
+      if(n.x < 0 || n.x > bgCanvas.width) n.dx *= -1;
+      if(n.y < 0 || n.y > bgCanvas.height) n.dy *= -1;
+
+      const g = bgCtx.createRadialGradient(n.x,n.y,0,n.x,n.y,12);
+      g.addColorStop(0,"rgba(0,249,255,0.9)");
+      g.addColorStop(0.5,"rgba(0,255,136,0.5)");
+      g.addColorStop(1,"rgba(0,0,0,0)");
+
+      bgCtx.fillStyle = g;
+      bgCtx.beginPath();
+      bgCtx.arc(n.x,n.y,n.r+1,0,Math.PI*2);
+      bgCtx.fill();
+    });
+  }
+
+  requestAnimationFrame(drawBG);
+}
+
+drawBG();
+/* ---------- پروفایل ---------- */
+const profileNameInput = document.getElementById('profileName');
+const profileClassInput = document.getElementById('profileClass');
+const profileMeta = document.getElementById('profileMeta');
+const clearProfileBtn = document.getElementById('clearProfileBtn');
+
+function loadProfile(){
+  const raw = localStorage.getItem('parsa_profile');
+  if(!raw){
+    profileMeta.textContent = dict[currentLang].profileMetaEmpty;
+    return;
+  }
+  try{
+    const p = JSON.parse(raw);
+    profileNameInput.value = p.name || '';
+    profileClassInput.value = p.class || '';
+    profileMeta.textContent = dict[currentLang].profileMetaSaved(p.name||'', p.class||'');
+  }catch(e){
+    profileMeta.textContent = dict[currentLang].profileMetaEmpty;
+  }
+}
+
+function saveProfile(){
+  const p = {
+    name: profileNameInput.value.trim(),
+    class: profileClassInput.value.trim()
+  };
+  localStorage.setItem('parsa_profile', JSON.stringify(p));
+  profileMeta.textContent = dict[currentLang].profileMetaSaved(p.name||'', p.class||'');
+}
+
+profileNameInput.addEventListener('blur', saveProfile);
+profileClassInput.addEventListener('blur', saveProfile);
+
+clearProfileBtn.addEventListener('click', ()=>{
+  localStorage.removeItem('parsa_profile');
+  profileNameInput.value = '';
+  profileClassInput.value = '';
+  profileMeta.textContent = dict[currentLang].profileMetaEmpty;
+});
+/* ---------- تم و نئون ---------- */
+const neonSwitch = document.getElementById('neonSwitch');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+neonSwitch.addEventListener('click', ()=>{
+  neonEnabled = !neonEnabled;
+  neonSwitch.classList.toggle('on', neonEnabled);
+
+  if(neonEnabled){
+    bgCanvas.style.display = 'block';
+    document.body.classList.remove('simple-bg');
+    themeToggleBtn.textContent = dict[currentLang].themeNeon;
+  }else{
+    bgCanvas.style.display = 'none';
+    document.body.classList.add('simple-bg');
+    themeToggleBtn.textContent = dict[currentLang].themeSimple;
+  }
+});
+
+themeToggleBtn.addEventListener('click', ()=>{
+  neonEnabled = !neonEnabled;
+  neonSwitch.classList.toggle('on', neonEnabled);
+
+  if(neonEnabled){
+    bgCanvas.style.display = 'block';
+    document.body.classList.remove('simple-bg');
+    themeToggleBtn.textContent = dict[currentLang].themeNeon;
+  }else{
+    bgCanvas.style.display = 'none';
+    document.body.classList.add('simple-bg');
+    themeToggleBtn.textContent = dict[currentLang].themeSimple;
+  }
+});
+/* ---------- مودها ---------- */
+const modeGrid = document.getElementById('modeGrid');
+const gameTitle = document.getElementById('gameTitle');
+const gameSubtitle = document.getElementById('gameSubtitle');
+const gameView = document.getElementById('gameView');
+const restartBtn = document.getElementById('restartBtn');
+
+let currentMode = 'guess';
+
+modeGrid.addEventListener('click', e=>{
+  const item = e.target.closest('.mode-item');
+  if(!item) return;
+
+  const mode = item.dataset.mode;
+  if(!mode) return;
+
+  currentMode = mode;
+
+  document.querySelectorAll('.mode-item')
+    .forEach(el => el.classList.remove('active'));
+
+  item.classList.add('active');
+
+  loadMode(mode);
+});
+
+restartBtn.addEventListener('click', ()=>{
+  loadMode(currentMode, true);
+});
+/* ---------- Guess Classic ---------- */
+function loadGuessMode(reset=false){
+  gameTitle.textContent = dict[currentLang].guessGameTitle;
+  gameSubtitle.textContent = dict[currentLang].guessGameMeta;
+
+  gameView.innerHTML = `
+    <div class="guess-box">
+      <input id="guessInput" type="number" placeholder="${dict[currentLang].guessInputPlaceholder}">
+      <button id="guessBtn">${dict[currentLang].guessBtn}</button>
+      <button id="buyHeartBtn">${dict[currentLang].buyHeartBtn}</button>
+      <button id="hintBtn">${dict[currentLang].hintBtn}</button>
+      <div id="guessStatus">${dict[currentLang].guessStatusStart}</div>
+      <div id="guessHearts"></div>
+      <div id="guessList"></div>
+    </div>
+  `;
+
+  let target = Math.floor(Math.random()*2500)+1;
+  let hearts = 5;
+  let buys = 2;
+  let score = 0;
+
+  const input = document.getElementById('guessInput');
+  const btn = document.getElementById('guessBtn');
+  const buyBtn = document.getElementById('buyHeartBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const status = document.getElementById('guessStatus');
+  const heartsBox = document.getElementById('guessHearts');
+  const list = document.getElementById('guessList');
+
+  function renderHearts(){
+    heartsBox.textContent = "❤️".repeat(hearts);
+  }
+  renderHearts();
+
+  btn.onclick = ()=>{
+    const val = parseInt(input.value);
+    if(isNaN(val)){
+      status.textContent = dict[currentLang].guessWarnNaN;
+      return;
+    }
+    if(val<1 || val>2500){
+      status.textContent = dict[currentLang].guessWarnRange(1,2500);
+      return;
+    }
+
+    list.innerHTML += `<div>→ ${val}</div>`;
+
+    if(val === target){
+      status.textContent = dict[currentLang].guessWin(score);
+      btn.disabled = true;
+      buyBtn.disabled = true;
+      hintBtn.disabled = true;
+      return;
+    }
+
+    hearts--;
+    renderHearts();
+
+    if(val > target) status.textContent = dict[currentLang].guessHigh;
+    else status.textContent = dict[currentLang].guessLow;
+
+    score += 5;
+
+    if(hearts <= 0){
+      status.textContent = dict[currentLang].guessLose(score);
+      btn.disabled = true;
+      buyBtn.disabled = true;
+      hintBtn.disabled = true;
+    }
+  };
+
+  buyBtn.onclick = ()=>{
+    if(buys <= 0){
+      status.textContent = dict[currentLang].guessBuyNoMore;
+      return;
+    }
+    buys--;
+    hearts++;
+    renderHearts();
+    status.textContent = dict[currentLang].guessBuyOk(hearts,buys);
+  };
+
+  hintBtn.onclick = ()=>{
+    if(target < 1250) status.textContent = dict[currentLang].guessHintLow;
+    else status.textContent = dict[currentLang].guessHintHigh;
+  };
+}
+/* ---------- Math 8 ---------- */
+function loadMathMode(reset=false){
+  gameTitle.textContent = dict[currentLang].mathTitle;
+  gameSubtitle.textContent = dict[currentLang].mathMeta;
+
+  gameView.innerHTML = `<div id="mathBox">${dict[currentLang].mathLoading}</div>`;
+
+  const questions = [
+    {q:"5 + 7 =", a:"12", o:["10","11","12","14"]},
+    {q:"9 × 6 =", a:"54", o:["42","54","48","56"]},
+    {q:"15 − 8 =", a:"7", o:["5","6","7","8"]},
+    {q:"40 ÷ 5 =", a:"8", o:["6","7","8","9"]},
+  ];
+
+  let index = 0;
+  let score = 0;
+
+  function render(){
+    if(index >= questions.length){
+      gameView.innerHTML = `<div class="end-box">${dict[currentLang].mathEnd(score)}</div>`;
+      return;
+    }
+
+    const q = questions[index];
+    gameView.innerHTML = `
+      <div class="math-q">${dict[currentLang].mathProgress(index+1,questions.length)}</div>
+      <div class="math-q">${q.q}</div>
+      <div class="math-opts">
+        ${q.o.map(o=>`<button class="math-opt">${o}</button>`).join("")}
+      </div>
+      <div class="math-score">${dict[currentLang].mathScore(score,index+1,questions.length)}</div>
+    `;
+
+    document.querySelectorAll('.math-opt').forEach(btn=>{
+      btn.onclick = ()=>{
+        if(btn.textContent === q.a){
+          score += 10;
+          alert(dict[currentLang].mathCorrect);
+        }else{
+          alert(dict[currentLang].mathWrong(q.a));
+        }
+        index++;
+        render();
+      };
+    });
+  }
+
+  render();
+}
+/* ---------- Science 8 ---------- */
+function loadScienceMode(reset=false){
+  gameTitle.textContent = dict[currentLang].sciTitle;
+  gameSubtitle.textContent = dict[currentLang].sciMeta;
+
+  gameView.innerHTML = `<div id="sciBox">${dict[currentLang].sciLoading}</div>`;
+
+  const questions = [
+    {q:"What do plants need for photosynthesis?", a:"Sunlight", o:["Sunlight","Salt","Iron","Nitrogen"]},
+    {q:"Which state of matter has a fixed shape?", a:"Solid", o:["Gas","Liquid","Solid","Plasma"]},
+    {q:"What gas do humans breathe in?", a:"Oxygen", o:["Carbon","Oxygen","Helium","Nitrogen"]},
+  ];
+
+  let index = 0;
+  let score = 0;
+
+  function render(){
+    if(index >= questions.length){
+      gameView.innerHTML = `<div class="end-box">${dict[currentLang].sciEnd(score)}</div>`;
+      return;
+    }
+
+    const q = questions[index];
+    gameView.innerHTML = `
+      <div class="sci-q">${dict[currentLang].sciProgress(index+1,questions.length)}</div>
+      <div class="sci-q">${q.q}</div>
+      <div class="sci-opts">
+        ${q.o.map(o=>`<button class="sci-opt">${o}</button>`).join("")}
+      </div>
+      <div class="sci-score">${dict[currentLang].sciScore(score,index+1,questions.length)}</div>
+    `;
+
+    document.querySelectorAll('.sci-opt').forEach(btn=>{
+      btn.onclick = ()=>{
+        if(btn.textContent === q.a){
+          score += 10;
+          alert(dict[currentLang].sciCorrect);
+        }else{
+          alert(dict[currentLang].sciWrong(q.a));
+        }
+        index++;
+        render();
+      };
+    });
+  }
+
+  render();
+}
+/* ---------- loadMode ---------- */
+function loadMode(mode, reset=false){
+  if(mode === 'guess'){
+    loadGuessMode(reset);
+  }
+  else if(mode === 'math'){
+    loadMathMode(reset);
+  }
+  else if(mode === 'science'){
+    loadScienceMode(reset);
+  }
+}
+
+/* ---------- شروع اولیه ---------- */
+applyLang(currentLang);
+loadMode(currentMode);
+</script>
+</body>
+</html>
